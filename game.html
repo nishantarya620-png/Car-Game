@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pro Car Racing Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: black;
+    }
+    canvas {
+      display: block;
+      margin: auto;
+      background: #444;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = 400;
+canvas.height = window.innerHeight;
+
+// Player
+let car = {
+  x: 170,
+  y: canvas.height - 120,
+  width: 60,
+  height: 100,
+  speed: 7
+};
+
+// Enemy
+let enemy = {
+  x: Math.random() * 340,
+  y: -120,
+  width: 60,
+  height: 100,
+  speed: 4
+};
+
+// Road lines
+let lines = [];
+for (let i = 0; i < 10; i++) {
+  lines.push({ y: i * 80 });
+}
+
+// Score
+let score = 0;
+
+// Touch control
+let touchX = null;
+document.addEventListener("touchmove", e => {
+  touchX = e.touches[0].clientX;
+});
+
+// Keyboard
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") car.x -= car.speed;
+  if (e.key === "ArrowRight") car.x += car.speed;
+});
+
+// Game loop
+function gameLoop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Move car
+  if (touchX !== null) {
+    car.x = touchX - car.width / 2;
+  }
+
+  if (car.x < 0) car.x = 0;
+  if (car.x > canvas.width - car.width) car.x = canvas.width - car.width;
+
+  // Road
+  ctx.fillStyle = "#222";
+  ctx.fillRect(120, 0, 160, canvas.height);
+
+  ctx.fillStyle = "white";
+  lines.forEach(line => {
+    ctx.fillRect(195, line.y, 10, 40);
+    line.y += 5;
+    if (line.y > canvas.height) line.y = -40;
+  });
+
+  // Enemy
+  enemy.y += enemy.speed;
+
+  if (enemy.y > canvas.height) {
+    enemy.y = -120;
+    enemy.x = Math.random() * 340;
+
+    score++;
+    enemy.speed += 0.2;
+  }
+
+  // Collision
+  if (
+    car.x < enemy.x + enemy.width &&
+    car.x + car.width > enemy.x &&
+    car.y < enemy.y + enemy.height &&
+    car.y + car.height > enemy.y
+  ) {
+    alert("Game Over! Score: " + score);
+    location.reload();
+  }
+
+  // Draw player
+  ctx.fillStyle = "cyan";
+  ctx.fillRect(car.x, car.y, car.width, car.height);
+
+  // Draw enemy
+  ctx.fillStyle = "red";
+  ctx.fillRect(enemy.x, enemy.y, enemy.width, enemy.height);
+
+  // Score
+  ctx.fillStyle = "white";
+  ctx.font = "20px Arial";
+  ctx.fillText("Score: " + score, 10, 30);
+
+  requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
